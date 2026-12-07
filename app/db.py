@@ -80,3 +80,10 @@ def finish_backup(file_id, backup_key, status):
     )
     conn.commit()
     conn.close()
+
+
+def set_status(file_id, status):
+    conn = connect()
+    conn.execute("UPDATE files SET status = ? WHERE id = ?", (status, file_id))
+    conn.commit()
+    conn.close()
