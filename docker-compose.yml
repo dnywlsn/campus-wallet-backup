@@ -19,5 +19,14 @@ services:
     depends_on:
       - minio
 
+  worker:
+    build: .
+    command: ["python", "-m", "app.worker"]
+    env_file: .env
+    volumes:
+      - ./data:/data
+    depends_on:
+      - minio
+
 volumes:
   minio_data:

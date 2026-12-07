@@ -51,3 +51,32 @@ def list_files():
     rows = conn.execute("SELECT * FROM files ORDER BY created_at").fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+
+def claim_job():
+    conn = connect()
+    row = conn.execute(
+        "SELECT id FROM files WHERE status = 'uploaded' ORDER BY created_at LIMIT 1"
+    ).fetchone()
+    if row is None:
+        conn.close()
+        return None
+    cur = conn.execute(
+        "UPDATE files SET status = 'backing_up' WHERE id = ? AND status = 'uploaded'",
+        (row["id"],),
+    )
+    conn.commit()
+    conn.close()
+    if cur.rowcount == 1:
+        return get_file(row["id"])
+    return None
+
+
+def finish_backup(file_id, backup_key, status):
+    conn = connect()
+    conn.execute(
+        "UPDATE files SET backup_key = ?, status = ? WHERE id = ?",
+        (backup_key, status, file_id),
+    )
+    conn.commit()
+    conn.close()
