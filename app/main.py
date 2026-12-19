@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from botocore.exceptions import ClientError
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 
-from app import db, storage
+from app import db, storage, wallet, wallet_db
 
 MAX_SIZE = 10 * 1024 * 1024  # 10 MB
 
@@ -15,10 +15,12 @@ MAX_SIZE = 10 * 1024 * 1024  # 10 MB
 async def lifespan(app):
     db.init_db()
     storage.make_buckets()
+    wallet_db.init_db()
     yield
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(wallet.router)
 
 
 def sha256_of(data):
