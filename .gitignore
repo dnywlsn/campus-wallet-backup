@@ -5,3 +5,7 @@ data/
 .venv/
 test*.txt
 restored*.txt
+results/ps*.txt
+results/logs*.txt
+results/diag.txt
+results/speed.txt
