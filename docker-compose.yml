@@ -9,6 +9,68 @@ services:
     volumes:
       - minio_data:/data
 
+  yb-init:
+    image: yugabytedb/yugabyte:latest
+    user: root
+    entrypoint: ["sh", "-c", "chmod -R 777 /d1 /d2 /d3"]
+    volumes:
+      - yb1_data:/d1
+      - yb2_data:/d2
+      - yb3_data:/d3
+
+  yb1:
+    image: yugabytedb/yugabyte:latest
+    hostname: yb1
+    networks:
+      default:
+        ipv4_address: 172.28.0.11
+    depends_on:
+      yb-init:
+        condition: service_completed_successfully
+    command: bin/yugabyted start --background=false --advertise_address=yb1 --base_dir=/data
+    healthcheck:
+      test: ["CMD-SHELL", "bin/ysqlsh -h yb1 -c 'select 1' || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+      start_period: 20s
+    ports:
+      - "127.0.0.1:7001:7000"
+    volumes:
+      - yb1_data:/data
+
+  yb2:
+    image: yugabytedb/yugabyte:latest
+    hostname: yb2
+    networks:
+      default:
+        ipv4_address: 172.28.0.12
+    command: ["bash", "-c", "[ -d /data/conf ] || sleep 30; exec bin/yugabyted start --background=false --advertise_address=yb2 --join=yb1 --base_dir=/data"]
+    depends_on:
+      yb-init:
+        condition: service_completed_successfully
+      yb1:
+        condition: service_started
+    restart: on-failure
+    volumes:
+      - yb2_data:/data
+
+  yb3:
+    image: yugabytedb/yugabyte:latest
+    hostname: yb3
+    networks:
+      default:
+        ipv4_address: 172.28.0.13
+    command: ["bash", "-c", "[ -d /data/conf ] || sleep 30; exec bin/yugabyted start --background=false --advertise_address=yb3 --join=yb1 --base_dir=/data"]
+    depends_on:
+      yb-init:
+        condition: service_completed_successfully
+      yb1:
+        condition: service_started
+    restart: on-failure
+    volumes:
+      - yb3_data:/data
+
   api:
     build: .
     env_file: .env
@@ -18,6 +80,10 @@ services:
       - ./data:/data
     depends_on:
       - minio
+      - yb1
+      - yb2
+      - yb3
+    restart: unless-stopped
 
   worker:
     build: .
@@ -28,5 +94,14 @@ services:
     depends_on:
       - minio
 
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
 volumes:
   minio_data:
+  yb1_data:
+  yb2_data:
+  yb3_data:
