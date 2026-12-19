@@ -1,4 +1,5 @@
 import hashlib
+import os
 import time
 
 from app import db, storage
@@ -12,7 +13,12 @@ def read_object(s3, bucket, key):
     return s3.get_object(Bucket=bucket, Key=key)["Body"].read()
 
 
+# for the crash demo: the worker waits here, so we have time to kill it
+BACKUP_DELAY = int(os.environ.get("BACKUP_DELAY", "0"))
+
+
 def backup_one(job):
+    time.sleep(BACKUP_DELAY)
     s3 = storage.get_client()
     key = job["original_key"]
     backup_key = "backup/" + key
@@ -46,7 +52,7 @@ def main():
         if job is None:
             time.sleep(2)
             continue
-        print("claimed job", job["id"])
+        print("claimed job", job["id"], "attempt", job["attempts"])
         try:
             backup_one(job)
         except Exception as e:

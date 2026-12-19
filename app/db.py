@@ -1,7 +1,10 @@
+import os
 import sqlite3
+import time
 from datetime import datetime
 
 DB_PATH = "/data/catalogue.db"
+LEASE_SECONDS = int(os.environ.get("LEASE_SECONDS", "20"))
 
 
 def connect():
@@ -24,6 +27,12 @@ def init_db():
             created_at TEXT NOT NULL
         )"""
     )
+    # lease columns (old databases do not have them yet)
+    for column in ["lease_until REAL", "attempts INTEGER DEFAULT 0"]:
+        try:
+            conn.execute("ALTER TABLE files ADD COLUMN " + column)
+        except sqlite3.OperationalError:
+            pass
     conn.commit()
     conn.close()
 
@@ -54,16 +63,20 @@ def list_files():
 
 
 def claim_job():
+    # a job can be taken if it is new, or if its worker died and the lease ran out
+    now = time.time()
+    where = "(status = 'uploaded' OR (status = 'backing_up' AND (lease_until IS NULL OR lease_until < ?)))"
     conn = connect()
     row = conn.execute(
-        "SELECT id FROM files WHERE status = 'uploaded' ORDER BY created_at LIMIT 1"
+        "SELECT id FROM files WHERE " + where + " ORDER BY created_at LIMIT 1", (now,)
     ).fetchone()
     if row is None:
         conn.close()
         return None
     cur = conn.execute(
-        "UPDATE files SET status = 'backing_up' WHERE id = ? AND status = 'uploaded'",
-        (row["id"],),
+        "UPDATE files SET status = 'backing_up', lease_until = ?, attempts = attempts + 1 "
+        "WHERE id = ? AND " + where,
+        (now + LEASE_SECONDS, row["id"], now),
     )
     conn.commit()
     conn.close()
