@@ -1,0 +1,57 @@
+== 1. all 3 nodes up
+11:15:50 before -> 200 0.050920s
+11:15:51 before -> 200 0.050485s
+11:15:52 before -> 200 0.076099s
+== 2. stop yb2 at 11:15:53
+ Container campus-wallet-backup-yb2-1  Stopping
+ Container campus-wallet-backup-yb2-1  Stopped
+11:15:53 yb2 down -> 200 0.066918s
+11:15:54 yb2 down -> 200 0.079383s
+11:15:55 yb2 down -> 200 0.077749s
+11:15:57 yb2 down -> 200 0.080257s
+11:15:58 yb2 down -> 200 0.072802s
+11:15:59 yb2 down -> 200 0.078107s
+11:16:00 yb2 down -> 200 0.087414s
+11:16:01 yb2 down -> 200 0.054401s
+== 3. stop yb3 too (only 1 node left, no majority)
+ Container campus-wallet-backup-yb3-1  Stopping
+ Container campus-wallet-backup-yb3-1  Stopped
+11:16:02 2 nodes down -> 503 29.400771s
+11:16:34 2 nodes down -> 503 0.070909s
+11:16:36 2 nodes down -> 503 0.073190s
+11:16:38 2 nodes down -> 503 0.042506s
+== 4. start yb2 and yb3 again at 11:16:40
+ Container campus-wallet-backup-yb-init-1  Starting
+ Container campus-wallet-backup-yb-init-1  Started
+ Container campus-wallet-backup-yb-init-1  Waiting
+ Container campus-wallet-backup-yb-init-1  Exited
+ Container campus-wallet-backup-yb-init-1  Waiting
+ Container campus-wallet-backup-yb-init-1  Waiting
+ Container campus-wallet-backup-yb-init-1  Exited
+ Container campus-wallet-backup-yb2-1  Starting
+ Container campus-wallet-backup-yb-init-1  Exited
+ Container campus-wallet-backup-yb3-1  Starting
+ Container campus-wallet-backup-yb2-1  Started
+ Container campus-wallet-backup-yb3-1  Started
+11:16:42 recovering -> 503 0.011033s
+11:16:44 recovering -> 200 2.187922s
+11:16:48 recovering -> 200 0.094766s
+11:16:50 recovering -> 200 0.086908s
+11:16:52 recovering -> 200 0.058454s
+11:16:54 recovering -> 200 0.078463s
+11:16:56 recovering -> 200 0.054930s
+11:16:58 recovering -> 200 0.079848s
+11:17:01 recovering -> 200 0.078964s
+11:17:03 recovering -> 200 0.088161s
+11:17:05 recovering -> 200 0.069140s
+11:17:07 recovering -> 200 0.080711s
+11:17:09 recovering -> 200 0.075287s
+11:17:11 recovering -> 200 0.070069s
+11:17:13 recovering -> 200 0.052814s
+11:17:15 recovering -> 200 0.080039s
+11:17:17 recovering -> 200 0.079653s
+11:17:20 recovering -> 200 0.082163s
+11:17:22 recovering -> 200 0.060114s
+11:17:24 recovering -> 200 0.060202s
+== 5. reconcile
+{"ok":true,"total_balance":70201620,"problems":[]}

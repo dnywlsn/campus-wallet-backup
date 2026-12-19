@@ -1,0 +1,19 @@
+11:14:36 job after the worker took it:
+backing_up attempts 1
+11:14:36 killing the worker now
+ Container campus-wallet-backup-worker-1  Killing
+ Container campus-wallet-backup-worker-1  Killed
+after kill: backing_up attempts 1
+11:14:36 starting a new worker (lease is 10 s, so it must wait)
+ Container campus-wallet-backup-minio-1  Recreate
+ Container campus-wallet-backup-minio-1  Recreated
+ Container campus-wallet-backup-worker-1  Recreate
+ Container campus-wallet-backup-worker-1  Recreated
+ Container campus-wallet-backup-minio-1  Starting
+ Container campus-wallet-backup-minio-1  Started
+ Container campus-wallet-backup-worker-1  Starting
+ Container campus-wallet-backup-worker-1  Started
+11:14:37 backing_up attempts 1
+11:14:39 backing_up attempts 1
+11:14:41 backing_up attempts 1
+11:14:43 backed_up attempts 2

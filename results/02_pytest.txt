@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.5, pytest-9.2.0, pluggy-1.7.0 -- /Users/aizhan/campus-wallet-backup/.venv/bin/python3.14
+cachedir: .pytest_cache
+rootdir: /Users/aizhan/campus-wallet-backup
+collecting ... collected 13 items
+
+tests/test_file_flow.py::test_empty_file_is_rejected PASSED              [  7%]
+tests/test_file_flow.py::test_unknown_file_returns_404 PASSED            [ 15%]
+tests/test_file_flow.py::test_full_backup_and_restore_flow PASSED        [ 23%]
+tests/test_file_flow.py::test_cannot_lose_file_without_backup PASSED     [ 30%]
+tests/test_wallet.py::test_transfer_moves_money PASSED                   [ 38%]
+tests/test_wallet.py::test_not_enough_money PASSED                       [ 46%]
+tests/test_wallet.py::test_same_key_gives_same_transfer PASSED           [ 53%]
+tests/test_wallet.py::test_same_key_other_data_is_rejected PASSED        [ 61%]
+tests/test_wallet.py::test_parallel_same_key_moves_money_once PASSED     [ 69%]
+tests/test_wallet.py::test_parallel_transfers_cannot_overdraw PASSED     [ 76%]
+tests/test_wallet.py::test_receipt_is_always_the_same PASSED             [ 84%]
+tests/test_wallet.py::test_receipt_is_backed_up_and_restored PASSED      [ 92%]
+tests/test_wallet.py::test_reconcile_is_ok PASSED                        [100%]
+
+============================== 13 passed in 4.73s ==============================
